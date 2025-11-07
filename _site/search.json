@@ -1,0 +1,226 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Mapping Minds, Modeling Life",
+    "section": "",
+    "text": "Moi et la nature\n\n\nHello! I’m John-Paul Akinbami, a first-year Biomedical Engineering PhD student at Johns Hopkins University with a passion for exploring how computational biology, neuro-oncology, and artificial intelligence can come together to transform precision medicine. My work sits at the intersection of systems biology and data-driven discovery, where I aim to uncover how complex biological processes shape disease and therapeutic response. I’m passionate about leveraging AI and computation to make healthcare more predictive, personalized, and human-centered. Beyond research, I find balance in long walks in nature, reading manhuas, cooking, and diving into YouTube rabbit holes that spark my curiosity in unexpected ways."
+  },
+  {
+    "objectID": "Example-Analysis.knit.html",
+    "href": "Example-Analysis.knit.html",
+    "title": "Example Analysis",
+    "section": "",
+    "text": "title: “Example Analysis” format: html bibliography: references.bib —\nThis analysis uses the Palmer Penguins dataset to explore how species, body mass, and bill dimensions relate. It offers a concise, reproducible example of data wrangling, visualization, and interpretation for the web."
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#research-question",
+    "href": "Example-Analysis.knit.html#research-question",
+    "title": "Example Analysis",
+    "section": "Research question",
+    "text": "Research question\nWhat are the morphological differences in bill length, depth, and body mass among penguin species, and how do these traits vary across islands?"
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#intended-audience",
+    "href": "Example-Analysis.knit.html#intended-audience",
+    "title": "Example Analysis",
+    "section": "Intended audience",
+    "text": "Intended audience\nThis page is aimed at students, educators, and data science enthusiasts learning data exploration and visualization in R."
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#data-source",
+    "href": "Example-Analysis.knit.html#data-source",
+    "title": "Example Analysis",
+    "section": "Data source",
+    "text": "Data source\nI use the Palmer Penguins dataset hosted by the palmerpenguins project:\n\nData (CSV): https://raw.githubusercontent.com/allisonhorst/palmerpenguins/master/inst/extdata/penguins.csv"
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#data-dictionary",
+    "href": "Example-Analysis.knit.html#data-dictionary",
+    "title": "Example Analysis",
+    "section": "Data dictionary",
+    "text": "Data dictionary\nThe Data dictionary, containing full variable descriptions can be found here: https://rpubs.com/rich_i/dd_pp\nKey variables used in this dataset include:\n\nspecies: species of penguin (Adelie, Chinstrap, Gentoo)\nisland: island name\nbill_length_mm: bill length (mm)\nbill_depth_mm: bill depth (mm)\nflipper_length_mm: flipper length (mm)\nbody_mass_g: body mass (g)\nsex: sex of the penguin (male/female)\nyear: the year of study (2007, 2008, and 2009)\n\n\n\n\n\n\n\nImportantExpand to see data information\n\n\n\n\n\nThis is a quick reminder about the research question and the data source.\n\nQuestion: morphological differences in species and variance by island.\nData: palmerpenguins CSV (linked above)."
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#data-wrangling-and-inspection",
+    "href": "Example-Analysis.knit.html#data-wrangling-and-inspection",
+    "title": "Example Analysis",
+    "section": "Data wrangling and inspection",
+    "text": "Data wrangling and inspection\nWe load the tidyverse (dplyr, tidyr, ggplot2) to clean and reshape the data using functions like filter, select,mutate, arrange, group_by, summarize, and drop_na.\n\n\n\n\n\n\nNoteData and reproducibility\n\n\n\nThe data is loaded directly from the project’s CSV URL, allowing this page to render reproducibly without relying on the palmerpenguins package.\n\n\n\n# load libraries\nlibrary(readr)\nlibrary(dplyr)\n\n\nAttaching package: 'dplyr'\n\n\nThe following objects are masked from 'package:stats':\n\n    filter, lag\n\n\nThe following objects are masked from 'package:base':\n\n    intersect, setdiff, setequal, union\n\nlibrary(tidyr)\nlibrary(ggplot2)\n\n# read data from raw CSV\npeng &lt;- read_csv(\"https://raw.githubusercontent.com/allisonhorst/palmerpenguins/master/inst/extdata/penguins.csv\")\n\nRows: 344 Columns: 8\n\n\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr (3): species, island, sex\ndbl (5): bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g, year\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n# Wrangle: keep key variables, drop missing values, create a mass_kg variable, filter to common species\npeng_clean &lt;- peng %&gt;%\n    select(species, island, bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g, sex) %&gt;%\n    drop_na(bill_length_mm, bill_depth_mm, body_mass_g, sex) %&gt;%\n    mutate(body_mass_kg = body_mass_g / 1000,\n                 bill_ratio = bill_length_mm / bill_depth_mm) %&gt;%\n    filter(species %in% c(\"Adelie\", \"Chinstrap\", \"Gentoo\")) %&gt;%\n    arrange(species, island)\n\n# Quick summary table by species\nsummary_by_species &lt;- peng_clean %&gt;%\n    group_by(species) %&gt;%\n    summarize(n = n(),\n                        mean_mass_g = mean(body_mass_g),\n                        sd_mass_g = sd(body_mass_g),\n                        mean_bill_length = mean(bill_length_mm))\n\nsummary_by_species\n\n# A tibble: 3 × 5\n  species       n mean_mass_g sd_mass_g mean_bill_length\n  &lt;chr&gt;     &lt;int&gt;       &lt;dbl&gt;     &lt;dbl&gt;            &lt;dbl&gt;\n1 Adelie      146       3706.      459.             38.8\n2 Chinstrap    68       3733.      384.             48.8\n3 Gentoo      119       5092.      501.             47.6\n\n\n\n\n\n\n\n\nTipQuick findings (preview)\n\n\n\n\nOverall, Gentoo penguins tend to be heavier with longer bills than Adelie and Chinstrap species."
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#visualizations",
+    "href": "Example-Analysis.knit.html#visualizations",
+    "title": "Example Analysis",
+    "section": "Visualizations",
+    "text": "Visualizations\nBelow, three visualizations are then created with different geom_*() functions, complete with titles, subtitles, captions, and readable axis labels. One includes faceting\n\n1. Scatter: bill length vs bill depth (geom_point)\n\nggplot(peng_clean, aes(x = bill_length_mm, y = bill_depth_mm, color = species)) +\n    geom_point(alpha = 0.7) +\n    labs(title = \"Bill dimensions by species\",\n             subtitle = \"Bill length vs bill depth\",\n             caption = \"Data: Palmer Penguins (raw CSV)\",\n             x = \"Bill length (mm)\",\n             y = \"Bill depth (mm)\") +\n    theme_minimal()\n\n\n\n\n\n\n\n\n\n\n2. Boxplots: body mass by species (geom_boxplot) with faceting by island\n\nggplot(peng_clean, aes(x = species, y = body_mass_g, fill = species)) +\n    geom_boxplot(alpha = 0.9) +\n    facet_wrap(~ island) +\n    labs(title = \"Body mass distribution by species and island\",\n             subtitle = \"Boxplots of body mass (g), faceted by island\",\n             caption = \"Faceted by island to show local differences\",\n             x = \"Species\",\n             y = \"Body mass (g)\") +\n    theme_minimal() +\n    theme(legend.position = \"none\")\n\n\n\n\n\n\n\n\n\n\n3. Bar chart: counts by species and sex (geom_bar)\n\nggplot(peng_clean, aes(x = species, fill = sex)) +\n    geom_bar(position = \"dodge\") +\n    labs(title = \"Counts of penguins by species and sex\",\n             subtitle = \"Simple count of observations in the dataset\",\n             caption = \"Note: counts reflect available non-missing sex values\",\n             x = \"Species\",\n             y = \"Count\") +\n    theme_minimal()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nNoteAdditional plot incorporated from: https://github.com/allisonhorst/palmerpenguins/blob/main/vignettes/intro.Rmd"
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#scatterplot-penguin-flipper-length-versus-body-mass",
+    "href": "Example-Analysis.knit.html#scatterplot-penguin-flipper-length-versus-body-mass",
+    "title": "Example Analysis",
+    "section": "4. Scatterplot: penguin flipper length versus body mass",
+    "text": "4. Scatterplot: penguin flipper length versus body mass\n\nggplot(peng_clean, aes(x = flipper_length_mm, y = body_mass_g)) +\n  geom_point(aes(color = species, \n                 shape = species),\n             size = 2) +\n  scale_color_manual(values = c(\"purple4\",\"gray51\",\"gold1\"))"
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#external-image-not-created-by-me",
+    "href": "Example-Analysis.knit.html#external-image-not-created-by-me",
+    "title": "Example Analysis",
+    "section": "External image (not created by me)",
+    "text": "External image (not created by me)\nThe figure below is an external photo of a penguin (from Wikimedia Commons).\n\n\n\nKing penguin photo\n\n\nThe figures below are cartoon illustrations of the palmer penguins from vignette(“art”) and Allison Horst.\n\n\n\nPalmer Penguins\n\n\n\n\n\nMeet the Penguins"
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#additional-resources",
+    "href": "Example-Analysis.knit.html#additional-resources",
+    "title": "Example Analysis",
+    "section": "Additional resources",
+    "text": "Additional resources\n\nFull dataset documentation: https://allisonhorst.github.io/palmerpenguins/articles/intro.html"
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#citations",
+    "href": "Example-Analysis.knit.html#citations",
+    "title": "Example Analysis",
+    "section": "Citations",
+    "text": "Citations\nThis page includes citations for the dataset and core software, listed in the references below."
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#summary-and-conclusions",
+    "href": "Example-Analysis.knit.html#summary-and-conclusions",
+    "title": "Example Analysis",
+    "section": "Summary and conclusions",
+    "text": "Summary and conclusions\nThis brief analysis shows that Gentoo penguins generally have greater body mass and longer bills than Adelie and Chinstrap species. Faceting by island highlights subtle local differences, suggesting possible ecological influences. The bill length–depth scatterplot reveals partial species separation with some overlap, pointing to the value of multivariate approaches like PCA. Overall, the page illustrates simple, reproducible steps for data wrangling, visualization, and quick exploratory analysis."
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#functions-used",
+    "href": "Example-Analysis.knit.html#functions-used",
+    "title": "Example Analysis",
+    "section": "Functions used",
+    "text": "Functions used\nBelow are the key functions used from each package for clarity and reproducibility:\n\ndplyr: filter, select, arrange, mutate, group_by, summarize\ntidyr: drop_na\nggplot2: geom_point, geom_boxplot, geom_bar, facet_wrap, labs"
+  },
+  {
+    "objectID": "Example-Analysis.knit.html#references",
+    "href": "Example-Analysis.knit.html#references",
+    "title": "Example Analysis",
+    "section": "References",
+    "text": "References\nCited works are in the bibliography section."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About Me",
+    "section": "",
+    "text": "Hi! I’m John-Paul Akinbami — a researcher and aspiring physician scientist interested in the intersection of computational biology, neuroscience, and medicine. I’ve always been drawn to the idea that complex biological systems, much like intricate algorithms, hold patterns we can decode to better understand disease and design smarter therapies.\nI completed my master’s degree investigating the Neisseria meningitidis serogroup W capsular polymerase, where I used bioinformatics, structural modeling, and molecular dynamics to explore how enzymes function and interact with ligands. That experience taught me to see biology as both beautifully ordered and profoundly unpredictable, a realization that now drives my curiosity about the brain. Today, I’m deeply interested in how molecular and network level processes influence cancer progression and therapeutic response, and how computational and systems based approaches can illuminate those connections.\nMy research interests lie at the crossroads of computational neuroscience, systems biology, and translational pharmacology. I’m particularly intrigued by how machine learning and multi omics integration can reveal hidden relationships among genes, pathways, and neural circuits. Ultimately, I hope to use these tools to uncover mechanisms that shape neurological diseases and to design data driven strategies for more precise, individualized treatments.\nProfessionally, I’ve worked across computational biology, organic chemistry, and pharmacokinetics, experiences that taught me to think broadly, communicate clearly, and collaborate effectively. Each step reinforced my belief that the most meaningful science happens where disciplines meet: where computation informs biology, and biology challenges computation to do better.\nBeyond the lab, I love taking walks in nature, reading manhuas, cooking, and watching YouTube videos. These small joys keep me curious, grounded, and connected to the world outside of science.\nI am very passionate about following Jesus!"
+  },
+  {
+    "objectID": "Example_Analysis.html",
+    "href": "Example_Analysis.html",
+    "title": "Example Analysis",
+    "section": "",
+    "text": "This analysis used the palmerpenguins dataset to explore how species, body mass, and bill dimensions relate. It offers a concise, reproducible example of data wrangling, visualization, and interpretation for the web."
+  },
+  {
+    "objectID": "Example_Analysis.html#analysis-and-visualizations-of-the-palmerpenguins-dataset",
+    "href": "Example_Analysis.html#analysis-and-visualizations-of-the-palmerpenguins-dataset",
+    "title": "Example Analysis",
+    "section": "",
+    "text": "This analysis used the palmerpenguins dataset to explore how species, body mass, and bill dimensions relate. It offers a concise, reproducible example of data wrangling, visualization, and interpretation for the web."
+  },
+  {
+    "objectID": "Example_Analysis.html#research-question",
+    "href": "Example_Analysis.html#research-question",
+    "title": "Example Analysis",
+    "section": "Research question",
+    "text": "Research question\nWhat are the morphological differences in bill length, depth, and body mass among penguin species, and how do these traits vary across islands?"
+  },
+  {
+    "objectID": "Example_Analysis.html#intended-audience",
+    "href": "Example_Analysis.html#intended-audience",
+    "title": "Example Analysis",
+    "section": "Intended audience",
+    "text": "Intended audience\nThis page is aimed at students, educators, and data science enthusiasts learning data exploration and visualization in R."
+  },
+  {
+    "objectID": "Example_Analysis.html#data-source",
+    "href": "Example_Analysis.html#data-source",
+    "title": "Example Analysis",
+    "section": "Data source",
+    "text": "Data source\nI used the palmerpenguins dataset hosted by the palmerpenguins project:\n\nData (CSV): https://raw.githubusercontent.com/allisonhorst/palmerpenguins/master/inst/extdata/penguins.csv"
+  },
+  {
+    "objectID": "Example_Analysis.html#data-dictionary",
+    "href": "Example_Analysis.html#data-dictionary",
+    "title": "Example Analysis",
+    "section": "Data dictionary",
+    "text": "Data dictionary\nThe Data dictionary, containing full variable descriptions can be found here: https://rpubs.com/rich_i/dd_pp\nKey variables used in this dataset include:\n\nspecies: species of penguin (Adelie, Chinstrap, Gentoo)\nisland: island name\nbill_length_mm: bill length (mm)\nbill_depth_mm: bill depth (mm)\nflipper_length_mm: flipper length (mm)\nbody_mass_g: body mass (g)\nsex: sex of the penguin (male/female)\nyear: the year of study (2007, 2008, and 2009)\n\n\n\n\n\n\n\nImportantExpand to see data information\n\n\n\n\n\nThis is a quick reminder about the research question and the data source.\n\nQuestion: morphological differences in species and variance by island.\nData: palmerpenguins CSV (linked above)."
+  },
+  {
+    "objectID": "Example_Analysis.html#data-wrangling-and-inspection",
+    "href": "Example_Analysis.html#data-wrangling-and-inspection",
+    "title": "Example Analysis",
+    "section": "Data wrangling and inspection",
+    "text": "Data wrangling and inspection\nWe load the tidyverse (dplyr, tidyr, ggplot2) to clean and reshape the data using functions like filter, select,mutate, arrange, group_by, summarize, and drop_na.\n\n\n\n\n\n\nNoteData and reproducibility\n\n\n\nThe data is loaded directly from the project’s CSV URL, allowing this page to render reproducibly without relying on the palmerpenguins package.\n\n\n\n# load libraries\nlibrary(readr)\nlibrary(dplyr)\n\n\nAttaching package: 'dplyr'\n\n\nThe following objects are masked from 'package:stats':\n\n    filter, lag\n\n\nThe following objects are masked from 'package:base':\n\n    intersect, setdiff, setequal, union\n\nlibrary(tidyr)\nlibrary(ggplot2)\n\n# read data from raw CSV\npeng &lt;- read_csv(\"https://raw.githubusercontent.com/allisonhorst/palmerpenguins/master/inst/extdata/penguins.csv\")\n\nRows: 344 Columns: 8\n\n\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr (3): species, island, sex\ndbl (5): bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g, year\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n# Wrangle: keep key variables, drop missing values, create a mass_kg variable, filter to common species\npeng_clean &lt;- peng %&gt;%\n    select(species, island, bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g, sex) %&gt;%\n    drop_na(bill_length_mm, bill_depth_mm, body_mass_g, sex) %&gt;%\n    mutate(body_mass_kg = body_mass_g / 1000,\n                 bill_ratio = bill_length_mm / bill_depth_mm) %&gt;%\n    filter(species %in% c(\"Adelie\", \"Chinstrap\", \"Gentoo\")) %&gt;%\n    arrange(species, island)\n\n# Quick summary table by species\nsummary_by_species &lt;- peng_clean %&gt;%\n    group_by(species) %&gt;%\n    summarize(n = n(),\n                        mean_mass_g = mean(body_mass_g),\n                        sd_mass_g = sd(body_mass_g),\n                        mean_bill_length = mean(bill_length_mm))\n\nsummary_by_species\n\n# A tibble: 3 × 5\n  species       n mean_mass_g sd_mass_g mean_bill_length\n  &lt;chr&gt;     &lt;int&gt;       &lt;dbl&gt;     &lt;dbl&gt;            &lt;dbl&gt;\n1 Adelie      146       3706.      459.             38.8\n2 Chinstrap    68       3733.      384.             48.8\n3 Gentoo      119       5092.      501.             47.6\n\n\n\n\n\n\n\n\nTipQuick findings (preview)\n\n\n\nOverall, Gentoo penguins tend to be heavier with longer bills than Adelie and Chinstrap species."
+  },
+  {
+    "objectID": "Example_Analysis.html#visualizations",
+    "href": "Example_Analysis.html#visualizations",
+    "title": "Example Analysis",
+    "section": "Visualizations",
+    "text": "Visualizations\nBelow, three visualizations are then created with different geom_*() functions, complete with titles, subtitles, captions, and readable axis labels. One includes faceting"
+  },
+  {
+    "objectID": "Example_Analysis.html#scatter-bill-length-vs-bill-depth-geom_point",
+    "href": "Example_Analysis.html#scatter-bill-length-vs-bill-depth-geom_point",
+    "title": "Example Analysis",
+    "section": "1. Scatter: bill length vs bill depth (geom_point)",
+    "text": "1. Scatter: bill length vs bill depth (geom_point)\n\nggplot(peng_clean, aes(x = bill_length_mm, y = bill_depth_mm, color = species)) +\n    geom_point(alpha = 0.7) +\n    labs(title = \"Bill dimensions by species\",\n             subtitle = \"Bill length vs bill depth\",\n             caption = \"Data: Palmer Penguins (raw CSV)\",\n             x = \"Bill length (mm)\",\n             y = \"Bill depth (mm)\") +\n    theme_minimal()"
+  },
+  {
+    "objectID": "Example_Analysis.html#boxplots-body-mass-by-species-geom_boxplot-with-faceting-by-island",
+    "href": "Example_Analysis.html#boxplots-body-mass-by-species-geom_boxplot-with-faceting-by-island",
+    "title": "Example Analysis",
+    "section": "2. Boxplots: body mass by species (geom_boxplot) with faceting by island",
+    "text": "2. Boxplots: body mass by species (geom_boxplot) with faceting by island\n\nggplot(peng_clean, aes(x = species, y = body_mass_g, fill = species)) +\n    geom_boxplot(alpha = 0.9) +\n    facet_wrap(~ island) +\n    labs(title = \"Body mass distribution by species and island\",\n             subtitle = \"Boxplots of body mass (g), faceted by island\",\n             caption = \"Faceted by island to show local differences\",\n             x = \"Species\",\n             y = \"Body mass (g)\") +\n    theme_minimal() +\n    theme(legend.position = \"none\")"
+  },
+  {
+    "objectID": "Example_Analysis.html#bar-chart-counts-by-species-and-sex-geom_bar",
+    "href": "Example_Analysis.html#bar-chart-counts-by-species-and-sex-geom_bar",
+    "title": "Example Analysis",
+    "section": "3. Bar chart: counts by species and sex (geom_bar)",
+    "text": "3. Bar chart: counts by species and sex (geom_bar)\n\nggplot(peng_clean, aes(x = species, fill = sex)) +\n    geom_bar(position = \"dodge\") +\n    labs(title = \"Counts of penguins by species and sex\",\n             subtitle = \"Simple count of observations in the dataset\",\n             caption = \"Note: counts reflect available non-missing sex values\",\n             x = \"Species\",\n             y = \"Count\") +\n    theme_minimal()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nNoteAdditional plot incorporated from: https://github.com/allisonhorst/palmerpenguins/blob/main/vignettes/intro.Rmd"
+  },
+  {
+    "objectID": "Example_Analysis.html#scatterplot-penguin-flipper-length-versus-body-mass",
+    "href": "Example_Analysis.html#scatterplot-penguin-flipper-length-versus-body-mass",
+    "title": "Example Analysis",
+    "section": "4. Scatterplot: penguin flipper length versus body mass",
+    "text": "4. Scatterplot: penguin flipper length versus body mass\n\nggplot(peng_clean, aes(x = flipper_length_mm, y = body_mass_g)) +\n  geom_point(aes(color = species, \n                 shape = species),\n             size = 2) +\n  scale_color_manual(values = c(\"purple4\",\"gray51\",\"gold1\")) \n\n\n\n\n\n\n\n\n\n\nThe figures below are cartoon illustrations of the palmerpenguins from vignette(“art”) and Allison Horst.\n\n\n\nPalmer Penguins\n\n\n\n\n\nMeet the Penguins"
+  },
+  {
+    "objectID": "Example_Analysis.html#additional-resources",
+    "href": "Example_Analysis.html#additional-resources",
+    "title": "Example Analysis",
+    "section": "Additional resources",
+    "text": "Additional resources\n\nFull dataset documentation: https://allisonhorst.github.io/palmerpenguins/articles/intro.html"
+  },
+  {
+    "objectID": "Example_Analysis.html#functions-used",
+    "href": "Example_Analysis.html#functions-used",
+    "title": "Example Analysis",
+    "section": "Functions used",
+    "text": "Functions used\nBelow are the key functions used from each package for clarity and reproducibility:\n\ndplyr: filter, select, arrange, mutate, group_by, summarize\ntidyr: drop_na\nggplot2: geom_point, geom_boxplot, geom_bar, facet_wrap, labs"
+  },
+  {
+    "objectID": "Example_Analysis.html#summary-and-conclusions",
+    "href": "Example_Analysis.html#summary-and-conclusions",
+    "title": "Example Analysis",
+    "section": "Summary and conclusions",
+    "text": "Summary and conclusions\nThis brief analysis shows that Gentoo penguins generally have greater body mass and longer bills than Adelie and Chinstrap species. Faceting by island highlights subtle local differences, suggesting possible ecological influences. The bill length–depth scatterplot reveals partial species separation with some overlap, pointing to the value of multivariate approaches like PCA. Overall, the page illustrates simple, reproducible steps for data wrangling, visualization, and quick exploratory analysis."
+  },
+  {
+    "objectID": "Example_Analysis.html#references",
+    "href": "Example_Analysis.html#references",
+    "title": "Example Analysis",
+    "section": "References",
+    "text": "References\nThis page includes citations for the dataset and core software, listed in the bibliography section."
+  }
+]
